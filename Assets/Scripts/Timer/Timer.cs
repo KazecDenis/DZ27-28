@@ -7,7 +7,7 @@ public class Timer
     private ReactiveProperty<float> _remainingTime;
     private TimerState _state;
     public float Duration => _duration;
-    public ReactiveProperty<float> RemainingTime => _remainingTime;
+    public IReadOnlyReactiveProperty<float> RemainingTime => _remainingTime;
     public TimerState State => _state;
 
     public Timer()

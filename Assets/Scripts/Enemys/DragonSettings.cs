@@ -3,11 +3,8 @@ using System;
 namespace EnemyService
 {
     [Serializable]
-    public class DragonSettings
+    public class DragonSettings : EnemySettings
     {
-        public int Health;
-        public int Mana;
-        public int Agility;
     }
 }
     

@@ -3,11 +3,8 @@ using System;
 namespace EnemyService
 {
     [Serializable]
-    public class ElfSettings
+    public class ElfSettings : EnemySettings
     {
-        public int Health;
-        public int Mana;
-        public int Agility;
     }
     
 }

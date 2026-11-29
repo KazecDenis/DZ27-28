@@ -34,7 +34,7 @@ public class Wallet
 
         _currencies[type].Value += amount;
     }
-    public ReactiveProperty<int> GetCurrency(CurrencyType type)
+    public IReadOnlyReactiveProperty<int> GetCurrency(CurrencyType type)
     {
         return _currencies[type];
     }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EnemyService
 {
-    public class Enemy : MonoBehaviour
+    public abstract class Enemy : MonoBehaviour
     {
         private int _health;
         private int _mana;

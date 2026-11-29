@@ -4,7 +4,7 @@ using System.Linq;
 
 public class Inventory
 {
-    private List<Item> _items = new();
+    private List<InventoryItem> _items = new();
     private const int _minCount = 0;
     public int CurrentSize => _items.Sum(item => item.Count);
     public int MaxSize {get;}
@@ -25,37 +25,57 @@ public class Inventory
         if (initialSize > maxSize)
             throw new ArgumentException("предметов больше чем поместится в инвентарь!");
         
-            _items = new List<Item>(items);
+        foreach (Item item in items)
+        {
+            _items.Add(new InventoryItem(item.Name, item.Count));
+        }
             MaxSize = maxSize;
+    }
+
+    public IReadOnlyList<IReadOnlyItem> Item
+    {
+        get
+        {
+            return _items
+            .Select(item => new Item(item.Name, item.Count))
+            .Cast<IReadOnlyItem>()
+            .ToList();
+        }
     }
             
     public int Add(Item item)
     {
-        if (item == null || item.Count <= _minCount)
-            return _minCount;
+        if (item == null)
+            throw new ArgumentNullException(nameof(item));
         
+        if (item.Count <= _minCount)
+            throw new ArgumentOutOfRangeException(nameof(item));
+
         int freeSpace = MaxSize - CurrentSize;
         int addedCount = Math.Min(item.Count, freeSpace);
         
         if (addedCount <= _minCount)
             return _minCount;
 
-        _items.Add(new Item(item.Name, addedCount));
+        _items.Add(new InventoryItem(item.Name, addedCount));
         item.Remove(addedCount);
         return addedCount;
     }
 
-    public List<Item> GetItemsBy(string name, int count)
+    public List<IReadOnlyItem> GetItemsBy(string name, int count)
     {
-        List<Item> result = new List<Item>();
+        List<IReadOnlyItem> result = new List<IReadOnlyItem>();
         
-            if (count <= _minCount)
-                return result;
+        if (count <= _minCount)
+            throw new ArgumentOutOfRangeException(nameof(count));
 
-        List<Item> foundItems = _items.Where(item => item.Name == name).ToList();
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Имя не может быть пустым", nameof(name));
+
+        List<InventoryItem> foundItems = _items.Where(item => item.Name == name).ToList();
         int remainingCount = count;
 
-        foreach(Item item in foundItems)
+        foreach(InventoryItem item in foundItems)
         {
             int takeCount = Math.Min(item.Count, remainingCount);
             remainingCount -= takeCount;
@@ -69,25 +89,53 @@ public class Inventory
         _items.RemoveAll(item => item.Count == _minCount);
         return result;
     }
+    private class InventoryItem
+    {
+        public string Name {get;}
+        public int Count {get; private set;}
+
+        public InventoryItem(string name, int count)
+        {
+            if (count <= 0)
+                throw new ArgumentException("вы передали 0! или отрицательное число!");
+
+            if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Имя не может быть пустым", nameof(name));
+
+            Name = name;
+            Count = count;
+        }
+
+        public void Remove(int count)
+        {
+            if (count < 0)
+                throw new ArgumentOutOfRangeException(nameof(count));
+            
+            if (count > Count)
+                throw new ArgumentOutOfRangeException(nameof(count));
+
+            Count -= count;
+        }
+    }
 }
 
 
-public class Item
+public class Item : IReadOnlyItem
 {
     private int _count;
 
     public Item(string name, int count)
     {
-        if (count < 0)
+        if (count <= 0)
             throw new ArgumentOutOfRangeException(nameof(count));
 
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentNullException(nameof(name), "имя предмета не может быть пустым");
+            throw new ArgumentException("имя предмета не может быть пустым", nameof(name));
 
         Name = name;
         Count = count;
     }
-    public string Name {get; private set;}
+    public string Name {get;}
     
     public int Count
     {
@@ -95,20 +143,30 @@ public class Item
         private set
         {
             if (value < 0)
-                return;
+                throw new ArgumentOutOfRangeException(nameof(value));
 
             _count = value;
         }
     }   
 
-    internal void Remove(int count)
+    public void Remove(int count)
     {
-        if (count <= 0 || count > Count)
-            return;
+        if (count <= 0)
+            throw new ArgumentOutOfRangeException(nameof(count));
+
+        if (count > Count)
+            throw new ArgumentOutOfRangeException(nameof(count));
 
         Count -= count;
     }
 }
+
+public interface IReadOnlyItem
+{
+    string Name{get;}
+    int Count{get;}
+}
+
 
 
 

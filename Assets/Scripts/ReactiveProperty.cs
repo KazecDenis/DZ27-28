@@ -1,6 +1,6 @@
 using System;
 
-public class ReactiveProperty<T> where T : IEquatable<T>
+public class ReactiveProperty<T> : IReadOnlyReactiveProperty<T> where T : IEquatable<T>
 {
     public event Action<T> Changed;
     private T _value;
@@ -24,4 +24,3 @@ public class ReactiveProperty<T> where T : IEquatable<T>
         }
     }
 }
-

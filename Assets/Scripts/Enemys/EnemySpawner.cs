@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace EnemyService
@@ -16,31 +17,49 @@ namespace EnemyService
         private int _orkSpawnCount;
         private int _dragonSpawnCount;
 
+        private TEnemy SpawnEnemy<TEnemy>(TEnemy prefab, Transform spawnPointRef, ref int counter) where TEnemy : Enemy
+        {
+            Vector3 spawnPoint = spawnPointRef.position + Vector3.right * counter;
+            TEnemy enemy = Instantiate(prefab, spawnPoint, Quaternion.Euler(0, 180, 0), spawnPointRef);
+            counter++;
+            return enemy;
+        }
         public Elf CreateElf(ElfSettings settings)
         {
-            Vector3 spawnPosition = _elfTransform.position + Vector3.right * _elfSpawnCount;
-            Elf elf = Instantiate(_elfPrefab, spawnPosition, Quaternion.Euler(0, 180, 0), _elfTransform);
-            _elfSpawnCount++;
+            Elf elf = SpawnEnemy(_elfPrefab, _elfTransform, ref _elfSpawnCount);
             elf.Initialize(settings);
             return elf;
         }
 
         public Ork CreateOrk(OrkSettings settings)
         {
-            Vector3 spawnPosition = _orkTransform.position + Vector3.right * _orkSpawnCount;
-            Ork ork = Instantiate(_orkPrefab, spawnPosition, Quaternion.Euler(0, 180, 0), _orkTransform);
-            _orkSpawnCount++;
+            Ork ork = SpawnEnemy(_orkPrefab, _orkTransform, ref _orkSpawnCount);
             ork.Initialize(settings);
             return ork;
         }
 
         public Dragon CreateDragon(DragonSettings settings)
         {
-            Vector3 spawnPoint = _dragonTransform.position + Vector3.right * _dragonSpawnCount;
-            Dragon dragon = Instantiate(_dragonPrefab, spawnPoint, Quaternion.Euler(0, 180, 0), _dragonTransform);
-            _dragonSpawnCount++;
+            Dragon dragon = SpawnEnemy(_dragonPrefab, _dragonTransform, ref _dragonSpawnCount);
             dragon.Initialize(settings);
             return dragon;
+        }
+
+        public Enemy CreateEnemy(EnemySettings enemySettings)
+        {
+            switch (enemySettings)
+            {
+                case ElfSettings elfSettings:
+                    return CreateElf(elfSettings);
+                
+                case OrkSettings orkSettings:
+                    return CreateOrk(orkSettings);
+
+                case DragonSettings dragonSettings:
+                    return CreateDragon(dragonSettings);
+            }
+
+            throw new ArgumentException("Неизвестный тип настроек врага");
         }
     }
     
